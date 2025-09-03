@@ -88,7 +88,7 @@ export class QuoteManager {
       poolKey,
       zeroForOne: true, // ETH -> Token
       exactAmount: exactAmountInWei,
-      hookData: "0x"
+      hookData: '0x'
     };
 
     return this.getQuote(params);
@@ -109,7 +109,7 @@ export class QuoteManager {
       poolKey,
       zeroForOne: false, // Token -> ETH
       exactAmount: exactAmountInWei,
-      hookData: "0x"
+      hookData: '0x'
     };
 
     return this.getQuote(params);

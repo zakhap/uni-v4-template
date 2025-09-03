@@ -1,15 +1,16 @@
 import { createPublicClient, http } from "viem";
-import { base } from "viem/chains";
+import { sepolia } from "viem/chains";
 import {
   getWalletClient as getViemWalletClient,
   getConnections,
+  getAccount,
 } from "@wagmi/core";
 import { config } from "../../wagmi";
 
 
 export const publicClient = createPublicClient({
-  chain: base,
-  transport: http(process.env.NEXT_PUBLIC_RPC),
+  chain: sepolia,
+  transport: http(process.env.NEXT_PUBLIC_RPC || 'https://eth-sepolia.g.alchemy.com/v2/g0r1SYyQzVqIv28OW67TTaMVGivvJ09Z'),
 });
 
 export async function getWalletClient() {

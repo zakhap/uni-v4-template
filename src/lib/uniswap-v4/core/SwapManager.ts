@@ -4,7 +4,7 @@
 
 import { PublicClient, WalletClient, parseEther } from "viem";
 import { encodeBuyData, encodeSellData, getPoolKey } from "../../onchain/uniswap";
-import { UNIVERSAL_ROUTER_ADDRESS, PERMIT2_ADDRESS, USDC_ADDRESS } from "../contracts/addresses";
+import { UNIVERSAL_ROUTER_ADDRESS, PERMIT2_ADDRESS, TEMPLE_ADDRESS } from "../contracts/addresses";
 import { calculateMinAmountOut, calculateGasWithBuffer, createDeadline } from "../utils/calculations";
 import { 
   SwapParams, 
@@ -73,8 +73,8 @@ export class SwapManager {
     }
 
     const currentChain = await this.walletClient.getChainId();
-    if (currentChain !== 8453) {
-      throw new Error("Please switch to the Base network");
+    if (currentChain !== 11155111) {
+      throw new Error("Please switch to the Sepolia network");
     }
   }
 
@@ -144,14 +144,14 @@ export class SwapManager {
         address: PERMIT2_ADDRESS,
         abi: PERMIT2_ABI,
         functionName: "allowance",
-        args: [userAddress, USDC_ADDRESS, UNIVERSAL_ROUTER_ADDRESS],
+        args: [userAddress, TEMPLE_ADDRESS, UNIVERSAL_ROUTER_ADDRESS],
       });
 
       // Create permit signature
       const deadline = createDeadline(10); // 10 minutes
       const permitMessage = {
         details: {
-          token: USDC_ADDRESS,
+          token: TEMPLE_ADDRESS,
           amount: parseEther(params.amountIn),
           expiration: deadline,
           nonce,
@@ -163,7 +163,7 @@ export class SwapManager {
       const signature = await this.walletClient!.signTypedData({
         domain: {
           name: 'Permit2',
-          chainId: 8453, // Base chain ID
+          chainId: 11155111, // Sepolia chain ID
           verifyingContract: PERMIT2_ADDRESS,
         },
         types: {
@@ -186,7 +186,7 @@ export class SwapManager {
       const permit: PermitData = {
         signature,
         details: {
-          token: USDC_ADDRESS,
+          token: TEMPLE_ADDRESS,
           amount: parseEther(params.amountIn),
           expiration: Number(deadline),
           nonce: Number(nonce)

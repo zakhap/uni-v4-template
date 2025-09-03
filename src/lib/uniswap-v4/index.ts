@@ -67,7 +67,7 @@ export {
   V4_QUOTER_ADDRESS,
   POOL_MANAGER_ADDRESS,
   STATE_VIEW_ADDRESS,
-  USDC_ADDRESS,
+  TEMPLE_ADDRESS,
   ADDRESSES
 } from './contracts/addresses';
 

@@ -1,6 +1,6 @@
 import { parseEther } from "viem";
 import {
-  USDC_ADDRESS,
+  TEMPLE_ADDRESS,
   encodeBuyCommands,
   encodeSellCommands,
   encodeSwapActions,
@@ -77,10 +77,10 @@ export function encodeSellData(
 export function getPoolKey(): PoolKey {
   return {
     currency0: '0x0000000000000000000000000000000000000000', // ETH
-    currency1: USDC_ADDRESS,
+    currency1: TEMPLE_ADDRESS,
     fee: POOL_FEE, // 3000 (0.3%)
     tickSpacing: 60,
-    hooks: '0x0000000000000000000000000000000000000000' // No hooks for basic ETH/USDC pool
+    hooks: '0x758c56E5Cc8B5Dac9B0C34a0c59211CC53E14080' // SimpleTempleHook
   } as const;
 }
 

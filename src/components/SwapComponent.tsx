@@ -5,39 +5,37 @@ import { showSwapToast } from './Toasts';
 // Import from the unified Uniswap V4 library
 import { 
   useSwap, 
-  useQuote, 
   useEthBalance, 
   useTokenBalance
 } from "../lib/uniswap-v4";
 
-import { USDC_ADDRESS } from '../lib/constants';
+import { TEMPLE_ADDRESS } from '../lib/constants';
 
 const SwapComponent: React.FC = () => {
   const [inputValue, setInputValue] = useState("");
   const [isBuying, setIsBuying] = useState(true);
 
-  // Use the new hooks
-  const { quote, isLoading: isQuoting } = useQuote(inputValue, isBuying, {
-    enabled: !!inputValue && Number(inputValue) > 0
-  });
+  // Temporarily disable quotes due to hook incompatibility
+  const quote = null;
+  const isQuoting = false;
 
   const ethBalance = useEthBalance();
-  const tokenBalance = useTokenBalance(USDC_ADDRESS);
+  const tokenBalance = useTokenBalance(TEMPLE_ADDRESS);
 
   const { executeSwap, isSwapping } = useSwap({
     onSwapStart: (params) => {
       showSwapToast({
         type: 'loading',
         amount: params.amountIn,
-        symbol: "USDC",
-        message: `Swapping ${params.amountIn} ${params.isBuying ? 'ETH' : 'USDC'}...`
+        symbol: "TEMPLE",
+        message: `Swapping ${params.amountIn} ${params.isBuying ? 'ETH' : 'TEMPLE'}...`
       });
     },
     onSwapSuccess: (result) => {
       showSwapToast({
         type: isBuying ? 'buy' : 'sell',
         amount: inputValue,
-        symbol: "USDC",
+        symbol: "TEMPLE",
         txHash: result.hash
       });
       setInputValue("");
@@ -59,20 +57,25 @@ const SwapComponent: React.FC = () => {
   };
 
   const handleSwap = useCallback(async () => {
-    if (!inputValue || Number(inputValue) <= 0) return;
+    console.log('handleSwap called with:', { inputValue, isBuying });
+    
+    if (!inputValue || Number(inputValue) <= 0) {
+      console.log('Invalid input value, returning early');
+      return;
+    }
 
-    // Calculate minimum amount out with 10% slippage
-    const minAmountOut = quote?.amountOut 
-      ? quote.amountOut * BigInt(9) / BigInt(10)
-      : BigInt(0);
+    // No quote available - using 0 minimum with high slippage tolerance
+    const minAmountOut = BigInt(0);  // No minimum protection
 
     const swapParams = {
-      tokenAddress: USDC_ADDRESS as `0x${string}`,
+      tokenAddress: TEMPLE_ADDRESS as `0x${string}`,
       amountIn: inputValue,
       minAmountOut,
       isBuying,
-      slippagePercent: 10
+      slippagePercent: 50  // High slippage tolerance without quotes
     };
+
+    console.log('Swap params:', swapParams);
 
     showSwapToast({
       type: 'loading',
@@ -86,12 +89,22 @@ const SwapComponent: React.FC = () => {
       duration: Infinity
     });
 
-    await executeSwap(swapParams);
-  }, [inputValue, quote, isBuying, executeSwap]);
+    try {
+      console.log('Calling executeSwap...');
+      const result = await executeSwap(swapParams);
+      console.log('Swap result:', result);
+      
+      if (!result.success) {
+        console.error('Swap failed with error:', result.error);
+      }
+    } catch (error) {
+      console.error('Swap error:', error);
+    }
+  }, [inputValue, isBuying, executeSwap]);
 
   // Get the current balance based on trade direction
   const currentBalance = isBuying ? ethBalance : tokenBalance;
-  const balanceSymbol = isBuying ? "Ξ" : " USDC";
+  const balanceSymbol = isBuying ? "Ξ" : " TEMPLE";
 
   // Check if user has insufficient balance
   const hasInsufficientBalance = inputValue && Number(inputValue) > 0 && 
@@ -99,7 +112,7 @@ const SwapComponent: React.FC = () => {
 
   return (
     <div className="space-y-2 sm:space-y-3">
-      <h2 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6">{isBuying ? "Buy" : "Sell"} USDC</h2>
+      <h2 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6">{isBuying ? "Buy" : "Sell"} TEMPLE</h2>
 
       {/* Trade Type Toggle */}
       <div className="flex gap-1 bg-white/5 p-0.5 rounded-lg">
@@ -153,7 +166,7 @@ const SwapComponent: React.FC = () => {
               className="bg-transparent outline-none w-full text-white text-xs sm:text-sm [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
             <span className="text-white/80 text-xs sm:text-sm">
-              {isBuying ? "ETH" : "USDC"}
+              {isBuying ? "ETH" : "TEMPLE"}
             </span>
           </div>
 
@@ -167,16 +180,23 @@ const SwapComponent: React.FC = () => {
                 isQuoting ? "..." :
                 quote?.amountOut
                   ? isBuying 
-                    ? Number(formatUnits(quote.amountOut, 6)).toFixed(2)
+                    ? Number(formatUnits(quote.amountOut, 18)).toFixed(6)
                     : Number(formatEther(quote.amountOut)).toPrecision(6)
-                  : ""
+                  : "Unknown"
               }
               className="bg-transparent outline-none w-full text-white/60 text-xs sm:text-sm [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
             <span className="text-white/80 text-xs sm:text-sm">
-              {!isBuying ? "ETH" : "USDC"}
+              {!isBuying ? "ETH" : "TEMPLE"}
             </span>
           </div>
+          
+          {/* Quote disabled warning */}
+          {inputValue && Number(inputValue) > 0 && (
+            <div className="text-yellow-400 text-[10px] sm:text-xs px-2">
+              ⚠️ Price quotes disabled - trading with 50% slippage tolerance
+            </div>
+          )}
         </div>
       </div>
 
@@ -197,13 +217,13 @@ const SwapComponent: React.FC = () => {
         }}
         className="w-full text-white py-1.5 sm:py-2 rounded-lg transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed text-xs sm:text-sm"
       >
-        {isSwapping 
+{isSwapping 
           ? "Swapping..." 
           : currentBalance.isLoading
             ? "Loading balance..."
             : hasInsufficientBalance
               ? "Insufficient balance"
-              : isBuying ? "Buy" : "Sell"
+              : `${isBuying ? "Buy" : "Sell"} (no quotes)`
         }
       </button>
     </div>

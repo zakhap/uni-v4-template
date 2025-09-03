@@ -17,7 +17,7 @@ export const TradingInterface: React.FC = () => {
           Uniswap V4 Demo
         </h1>
         <p className="text-lg text-gray-600">
-          Trade ETH and USDC using Uniswap V4 on Base network
+          Trade ETH and TEMPLE using Uniswap V4 on Sepolia network
         </p>
         
         {/* ETH Price Display */}
